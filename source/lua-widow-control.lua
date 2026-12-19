@@ -1121,8 +1121,8 @@ function lwc.trigger_special_output(...)
 end
 
 
---- Remove the widows and orphans from the page, just before the output routine.
---- Called by the `pre_output_filter` callback.
+--- Check if any widows and orphans are on the page, just before the output
+--- routine. Called by the `pre_output_filter` callback.
 ---
 --- This is called just before every output routine, but we proceed only if the
 --- output routine was triggered by `lwc.trigger_special_output`. Then, if the
@@ -1137,7 +1137,7 @@ end
 ---
 --- @param head node
 --- @return node
-function lwc.remove_widows(head)
+function lwc.check_for_widows(head)
     local output_penalty = tex.outputpenalty
     head = unhide_marks(head)
 
@@ -1175,9 +1175,20 @@ function lwc.remove_widows(head)
         reset_state()
         return head
     end
+
     -- Ok, now we're sure that there's a widow/orphan on this page, so let's
     -- remove it.
+    return lwc.remove_widows(head, output_penalty)
+end
 
+
+--- Removes widows and orphans from the page by replacing one paragraph with
+--- an expanded copy.
+---
+--- @param head node The head of the page
+--- @param output_penalty integer The `\outputpenalty` for the page
+--- @return node head The modified page
+function lwc.remove_widows(head, output_penalty)
     -- Find the paragraph to expand
     local paragraph_index = best_paragraph(head)
 
@@ -1408,7 +1419,7 @@ lwc.callbacks = {
     }),
     remove_widows = register_callback({
         callback = "pre_output_filter",
-        func     = lwc.remove_widows,
+        func     = lwc.check_for_widows,
         name     = "remove_widows",
         category = "pagebuilders",
         position = "before",
@@ -1559,7 +1570,9 @@ register_tex_cmd("disable", lwc.disable_callbacks, {})
 register_tex_cmd(
     "nobreak",
     function(str) -- TODO Do this at the TeX end
-        warning("nobreak is not deprecated")
+        if str ~= "keep" then
+            warning("nobreak is deprecated")
+        end
     end,
     { "string" }
 )

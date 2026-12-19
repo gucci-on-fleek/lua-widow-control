@@ -722,6 +722,23 @@ end
 
 By setting a custom activation and cost function, you can transform \lwc/ from a \wao/ remover into a custom layout customization tool.
 
+\subsection{Removal}
+
+By default, \lwc/ removes any \waos/ by expanding a single paragraph. However, you can instead perform some custom action if you want. The signature of the function is as follows:
+
+\startLUA
+--- Removes widows and orphans from the page by replacing one paragraph with
+--- an expanded copy.
+---
+--- @param head node The head of the page
+--- @param output_penalty integer The `\outputpenalty` for the page
+--- @return node head The modified page
+function lwc.remove_widows(head, output_penalty)
+    do_stuff_with_head(head)
+    return head
+end
+\stopLUA
+
 \section{Compatibility}
 
 The \lwc/ implementation is almost entirely in Lua, with only a minimal
